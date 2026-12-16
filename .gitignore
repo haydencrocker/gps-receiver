@@ -1,0 +1,4 @@
+fm.bin
+*.bin
+venv/
+__pycache__/
