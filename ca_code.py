@@ -18,12 +18,28 @@ stage2 = stages[prn][1]
 tap1 = 10 - stage1
 tap2 = 10 - stage2
 
+chips = []
 for i in range(1023):
     out1 = g1 & 1
     sel = ((g2 >> tap1) ^ (g2 >> tap2)) & 1
     chip = out1 ^ sel
-    print(chip, end = '')
+    chips.append(chip)
     newbit1 = (g1 ^ (g1 >> 7)) & 1 #taps @ 0,7
     newbit2 = (g2 ^ (g2 >> 1) ^ (g2 >> 2) ^ (g2 >> 4)  ^ (g2 >> 7) ^ (g2 >> 8)) & 1 #taps @ 0,1,2,4,7,8
     g1 = (g1 >> 1) | (newbit1 << 9)
     g2 = (g2 >> 1) | (newbit2 << 9)
+
+code_pm = []
+for chip in chips:
+    newchip = 1 - 2 * chip
+    code_pm.append(newchip)
+
+scores = []
+for shift in range(1023):
+    total = 0
+    for i in range(1023):
+        total = total + (code_pm[(i + shift) % 1023] * code_pm[i])
+    scores.append(total)
+
+print(set(scores))
+
